@@ -11,7 +11,7 @@ namespace ThanhLyShop.Models
         public string MaDonHang { get; set; } = string.Empty;
 
         [Display(Name = "Ngày đặt")]
-        public DateTime NgayDat { get; set; } = DateTime.Now;
+        public DateTime NgayDat { get; set; }
 
         [Display(Name = "Tổng tiền")]
         [Column(TypeName = "decimal(18,0)")]

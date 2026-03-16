@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ThanhLyShop.Migrations
 {
     /// <inheritdoc />
-    public partial class InitDatabase : Migration
+    public partial class KhoiTaoDB : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -130,11 +130,16 @@ namespace ThanhLyShop.Migrations
                 columns: new[] { "Id", "MoTa", "TenDanhMuc" },
                 values: new object[,]
                 {
-                    { 1, "Điện thoại, laptop, máy tính...", "Điện tử" },
-                    { 2, "Bàn, ghế, tủ, kệ...", "Nội thất" },
-                    { 3, "Áo, quần, giày dép...", "Quần áo" },
-                    { 4, "Sách giáo khoa, truyện...", "Sách vở" }
+                    { 1, "Dien thoai, laptop...", "Dien tu" },
+                    { 2, "Ban, ghe, tu, ke...", "Noi that" },
+                    { 3, "Ao, quan, giay dep...", "Quan ao" },
+                    { 4, "Sach giao khoa, truyen...", "Sach vo" }
                 });
+
+            migrationBuilder.InsertData(
+                table: "NguoiDung",
+                columns: new[] { "Id", "DiaChi", "Email", "HoTen", "MatKhauHash", "NgayDangKy", "SoDienThoai", "VaiTro" },
+                values: new object[] { 1, "Ha Noi", "admin@thanhlyshop.com", "Admin", "$2a$11$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.", new DateTime(2026, 3, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), "0338440082", "Admin" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_ChiTietDonHang_DonHangId",

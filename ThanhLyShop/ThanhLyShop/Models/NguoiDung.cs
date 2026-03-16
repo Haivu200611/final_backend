@@ -33,7 +33,7 @@ namespace ThanhLyShop.Models
         public string VaiTro { get; set; } = "KhachHang";
 
         [Display(Name = "Ngày đăng ký")]
-        public DateTime NgayDangKy { get; set; } = DateTime.Now;
+        public DateTime NgayDangKy { get; set; }
 
         public ICollection<DonHang> DanhSachDonHang { get; set; } = new List<DonHang>();
     }

@@ -35,7 +35,7 @@ namespace ThanhLyShop.Models
         public string TinhTrang { get; set; } = "Còn hàng"; // Còn hàng / Hết hàng
 
         [Display(Name = "Ngày đăng")]
-        public DateTime NgayDang { get; set; } = DateTime.Now;
+        public DateTime NgayDang { get; set; }
 
         // Khóa ngoại - liên kết với DanhMuc
         [Required(ErrorMessage = "Vui lòng chọn danh mục")]

@@ -12,8 +12,8 @@ using ThanhLyShop.Data;
 namespace ThanhLyShop.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260316043648_InitDatabase")]
-    partial class InitDatabase
+    [Migration("20260316051501_KhoiTaoDB")]
+    partial class KhoiTaoDB
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -78,26 +78,26 @@ namespace ThanhLyShop.Migrations
                         new
                         {
                             Id = 1,
-                            MoTa = "Điện thoại, laptop, máy tính...",
-                            TenDanhMuc = "Điện tử"
+                            MoTa = "Dien thoai, laptop...",
+                            TenDanhMuc = "Dien tu"
                         },
                         new
                         {
                             Id = 2,
-                            MoTa = "Bàn, ghế, tủ, kệ...",
-                            TenDanhMuc = "Nội thất"
+                            MoTa = "Ban, ghe, tu, ke...",
+                            TenDanhMuc = "Noi that"
                         },
                         new
                         {
                             Id = 3,
-                            MoTa = "Áo, quần, giày dép...",
-                            TenDanhMuc = "Quần áo"
+                            MoTa = "Ao, quan, giay dep...",
+                            TenDanhMuc = "Quan ao"
                         },
                         new
                         {
                             Id = 4,
-                            MoTa = "Sách giáo khoa, truyện...",
-                            TenDanhMuc = "Sách vở"
+                            MoTa = "Sach giao khoa, truyen...",
+                            TenDanhMuc = "Sach vo"
                         });
                 });
 
@@ -177,6 +177,19 @@ namespace ThanhLyShop.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("NguoiDung", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            DiaChi = "Ha Noi",
+                            Email = "admin@thanhlyshop.com",
+                            HoTen = "Admin",
+                            MatKhauHash = "$2a$11$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.",
+                            NgayDangKy = new DateTime(2026, 3, 16, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            SoDienThoai = "0338440082",
+                            VaiTro = "Admin"
+                        });
                 });
 
             modelBuilder.Entity("ThanhLyShop.Models.SanPham", b =>
