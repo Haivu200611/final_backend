@@ -1,0 +1,80 @@
+﻿@model ThanhLyShop.Models.DonHang
+@{
+    ViewData["Title"] = "Đặt Hàng Thành Công";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="text-center py-5">
+    <div class="mb-4">
+        <i class="bi bi-check-circle-fill text-success"
+           style="font-size:5rem;"></i>
+    </div>
+    <h2 class="text-success fw-bold">Đặt Hàng Thành Công!</h2>
+    <p class="text-muted fs-5">
+        Mã đơn hàng của bạn: <strong class="text-danger">#@Model.Id</strong>
+    </p>
+    <p class="text-muted">
+        Chúng tôi sẽ liên hệ xác nhận và giao hàng sớm nhất!
+    </p>
+
+    <div class="card border-0 shadow-sm mx-auto mt-4 text-start"
+         style="max-width:500px">
+        <div class="card-header bg-white">
+            <h6 class="mb-0">
+                <i class="bi bi-info-circle me-2"></i>Thông Tin Đơn Hàng
+            </h6>
+        </div>
+        <div class="card-body">
+            <p class="mb-2">
+                <strong>Địa chỉ giao:</strong> @Model.DiaChiGiao
+            </p>
+            <p class="mb-2">
+                <strong>Ngày đặt:</strong>
+                @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")
+            </p>
+            <p class="mb-2">
+                <strong>Tổng tiền:</strong>
+                <span class="text-danger fw-bold">
+                    @string.Format("{0:N0}đ", Model.TongTien)
+                </span>
+            </p>
+            <p class="mb-0">
+                <strong>Trạng thái:</strong>
+                <span class="badge bg-warning">Chờ Duyệt</span>
+            </p>
+        </div>
+        <div class="card-body border-top p-0">
+            <table class="table table-sm mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th class="text-center">SL</th>
+                        <th class="text-end">Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ct in Model.DanhSachChiTiet)
+                    {
+                        <tr>
+                            <td>@ct.SanPham?.TenSanPham</td>
+                            <td class="text-center">@ct.SoLuong</td>
+                            <td class="text-end text-danger fw-bold">
+                                @string.Format("{0:N0}đ",
+                                    ct.SoLuong * ct.GiaTaiThoiDiemMua)
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-3 justify-content-center">
+        <a href="/Client/DonHang/DonHangCuaToi" class="btn btn-primary">
+            <i class="bi bi-bag me-1"></i> Xem Đơn Hàng Của Tôi
+        </a>
+        <a href="/Client/SanPham/Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Tiếp Tục Mua Sắm
+        </a>
+    </div>
+</div>

@@ -1,0 +1,158 @@
+﻿@model X.PagedList.IPagedList<ThanhLyShop.Models.SanPham>
+@using X.PagedList.Mvc.Core
+@{
+    ViewData["Title"] = "Sản Phẩm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row g-4">
+
+    <!-- Sidebar lọc danh mục -->
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h6 class="mb-0">
+                    <i class="bi bi-funnel me-2"></i>Lọc Theo Danh Mục
+                </h6>
+            </div>
+            <div class="list-group list-group-flush">
+                <a href="/Client/SanPham/Index"
+                       class="list-group-item list-group-item-action
+                    @(ViewBag.DanhMucId == null ? "active" : "")">
+                    <i class="bi bi-grid me-2"></i> Tất Cả
+                </a>
+                @foreach (var dm in ViewBag.DanhMucs as
+                                    IEnumerable<ThanhLyShop.Models.DanhMuc> ?? new List<ThanhLyShop.Models.DanhMuc>())
+                {
+                    <a href="/Client/SanPham/Index?danhMucId=@dm.Id"
+                           class="list-group-item list-group-item-action
+                        @(ViewBag.DanhMucId == dm.Id ? "active" : "")">
+                        <i class="bi bi-tag me-2"></i> @dm.TenDanhMuc
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách sản phẩm -->
+    <div class="col-md-9">
+
+        <!-- Thanh tìm kiếm -->
+        <form method="get" action="/Client/SanPham/Index" class="mb-4">
+            <div class="input-group">
+                <input type="text" name="tuKhoa" value="@ViewBag.TuKhoa"
+                       class="form-control form-control-lg"
+                       placeholder="🔍 Tìm kiếm sản phẩm..." />
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-search"></i>
+                </button>
+                @if (!string.IsNullOrEmpty(ViewBag.TuKhoa as string))
+                {
+                    <a href="/Client/SanPham/Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-x"></i>
+                    </a>
+                }
+            </div>
+        </form>
+
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-search" style="font-size:4rem; color:#dee2e6;"></i>
+                <h5 class="mt-3 text-muted">Không tìm thấy sản phẩm nào</h5>
+                <a href="/Client/SanPham/Index" class="btn btn-primary mt-2">
+                    Xem tất cả sản phẩm
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var sp in Model)
+                {
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100"
+                             style="transition: transform 0.2s;"
+                             onmouseover="this.style.transform='translateY(-5px)'"
+                             onmouseout="this.style.transform='translateY(0)'">
+
+                            <!-- Hình ảnh -->
+                            <a href="/Client/SanPham/ChiTiet/@sp.Id">
+                                <img src="@(string.IsNullOrEmpty(sp.HinhAnh)
+                                                                                                                 ? "/images/no-image.png" : sp.HinhAnh)"
+                                     class="card-img-top"
+                                     style="height:200px; object-fit:cover;" />
+                            </a>
+
+                            <div class="card-body d-flex flex-column">
+                                <!-- Danh mục -->
+                                <span class="badge bg-secondary mb-1"
+                                      style="width:fit-content;">
+                                    @sp.DanhMuc?.TenDanhMuc
+                                </span>
+
+                                <!-- Tên sản phẩm -->
+                                <h6 class="card-title fw-bold">
+                                    <a href="/Client/SanPham/ChiTiet/@sp.Id"
+                                           class="text-decoration-none text-dark">
+                                        @sp.TenSanPham
+                                    </a>
+                                </h6>
+
+                                <!-- Giá -->
+                                <div class="text-danger fw-bold fs-5 mb-2">
+                                    @string.Format("{0:N0}đ", sp.Gia)
+                                </div>
+
+                                <!-- Số lượng còn -->
+                                <div class="text-muted small mb-3">
+                                    Còn: @sp.SoLuong sản phẩm
+                                </div>
+
+                                <!-- Nút thêm vào giỏ -->
+                                <div class="mt-auto">
+                                    <form asp-area="Client"
+                                          asp-controller="GioHang"
+                                          asp-action="ThemVaoGio"
+                                          method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="sanPhamId"
+                                               value="@sp.Id" />
+                                        <input type="hidden" name="soLuong"
+                                               value="1" />
+                                        <div class="d-flex gap-2">
+                                            <a href="/Client/SanPham/ChiTiet/@sp.Id"
+                                                   class="btn btn-outline-primary flex-grow-1">
+                                                <i class="bi bi-eye me-1"></i> Xem
+                                            </a>
+                                            <button type="submit"
+                                                    class="btn btn-primary flex-grow-1">
+                                                <i class="bi bi-cart-plus me-1"></i> Thêm
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Phân trang -->
+            <div class="d-flex justify-content-center mt-4">
+                @Html.PagedListPager(Model, trang => Url.Action("Index",
+                    new
+                    {
+                        trang,
+                        tuKhoa = ViewBag.TuKhoa,
+                        danhMucId = ViewBag.DanhMucId
+                    }),
+                    new PagedListRenderOptions
+                    {
+                        LiElementClasses = new[] { "page-item" },
+                        PageClasses = new[] { "page-link" }
+                    })
+            </div>
+        }
+    </div>
+</div>

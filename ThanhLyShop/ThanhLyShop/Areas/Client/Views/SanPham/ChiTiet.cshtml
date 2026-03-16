@@ -1,0 +1,167 @@
+﻿@model ThanhLyShop.Models.SanPham
+@{
+    ViewData["Title"] = Model.TenSanPham;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row g-4 mb-5">
+
+    <!-- Hình ảnh sản phẩm -->
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <img src="@(string.IsNullOrEmpty(Model.HinhAnh)
+                                                     ? "/images/no-image.png" : Model.HinhAnh)"
+                 class="card-img-top rounded"
+                 style="max-height:400px; object-fit:contain; padding:20px;" />
+        </div>
+    </div>
+
+    <!-- Thông tin sản phẩm -->
+    <div class="col-md-7">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="/Client/SanPham/Index">Sản Phẩm</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="/Client/SanPham/Index?danhMucId=@Model.DanhMucId">
+                        @Model.DanhMuc?.TenDanhMuc
+                    </a>
+                </li>
+                <li class="breadcrumb-item active">@Model.TenSanPham</li>
+            </ol>
+        </nav>
+
+        <h2 class="fw-bold mb-2">@Model.TenSanPham</h2>
+
+        <div class="text-danger fw-bold" style="font-size:2rem;">
+            @string.Format("{0:N0}đ", Model.Gia)
+        </div>
+
+        <div class="my-3">
+            @if (Model.SoLuong > 0)
+            {
+                <span class="badge bg-success fs-6">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Còn hàng (@Model.SoLuong sản phẩm)
+                </span>
+            }
+            else
+            {
+                <span class="badge bg-danger fs-6">
+                    <i class="bi bi-x-circle me-1"></i> Hết hàng
+                </span>
+            }
+        </div>
+
+        <hr />
+
+        <p class="text-muted">@Model.MoTa</p>
+
+        <hr />
+
+        @if (Model.SoLuong > 0)
+        {
+            <form asp-area="Client" asp-controller="GioHang"
+                  asp-action="ThemVaoGio" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="sanPhamId" value="@Model.Id" />
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <label class="fw-bold">Số lượng:</label>
+                    <div class="input-group" style="width:130px;">
+                        <button type="button" class="btn btn-outline-secondary"
+                                onclick="giamSoLuong()">
+                            <i class="bi bi-dash"></i>
+                        </button>
+                        <input type="number" name="soLuong" id="soLuong"
+                               value="1" min="1" max="@Model.SoLuong"
+                               class="form-control text-center" />
+                        <button type="button" class="btn btn-outline-secondary"
+                                onclick="tangSoLuong(@Model.SoLuong)">
+                            <i class="bi bi-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-primary btn-lg px-5">
+                        <i class="bi bi-cart-plus me-2"></i> Thêm Vào Giỏ
+                    </button>
+                    <a href="/Client/GioHang/ThanhToan"
+                           class="btn btn-danger btn-lg px-5">
+                        <i class="bi bi-credit-card me-2"></i> Mua Ngay
+                    </a>
+                </div>
+            </form>
+        }
+
+        <div class="mt-4 p-3 bg-light rounded">
+            <div class="row text-center">
+                <div class="col-4">
+                    <i class="bi bi-truck text-primary fs-4"></i>
+                    <div class="small mt-1">Miễn phí vận chuyển</div>
+                </div>
+                <div class="col-4">
+                    <i class="bi bi-shield-check text-success fs-4"></i>
+                    <div class="small mt-1">Hàng chính hãng</div>
+                </div>
+                <div class="col-4">
+                    <i class="bi bi-arrow-return-left text-warning fs-4"></i>
+                    <div class="small mt-1">Đổi trả dễ dàng</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sản phẩm liên quan -->
+@if (ViewBag.SanPhamLienQuan != null)
+{
+    var spLienQuan = ViewBag.SanPhamLienQuan as List<ThanhLyShop.Models.SanPham>;
+    @if (spLienQuan != null && spLienQuan.Any())
+    {
+        <h4 class="mb-3">
+            <i class="bi bi-grid me-2"></i>Sản Phẩm Liên Quan
+        </h4>
+        <div class="row g-3">
+            @foreach (var sp in spLienQuan)
+            {
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm h-100">
+                        <a href="/Client/SanPham/ChiTiet/@sp.Id">
+                            <img src="@(string.IsNullOrEmpty(sp.HinhAnh)
+                                                                                                     ? "/images/no-image.png" : sp.HinhAnh)"
+                                 class="card-img-top"
+                                 style="height:150px; object-fit:cover;" />
+                        </a>
+                        <div class="card-body">
+                            <h6 class="card-title small fw-bold">
+                                <a href="/Client/SanPham/ChiTiet/@sp.Id"
+                                       class="text-decoration-none text-dark">
+                                    @sp.TenSanPham
+                                </a>
+                            </h6>
+                            <div class="text-danger fw-bold">
+                                @string.Format("{0:N0}đ", sp.Gia)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+
+@section Scripts {
+    <script>
+        function tangSoLuong(max) {
+            var input = document.getElementById('soLuong');
+            if (parseInt(input.value) < max)
+                input.value = parseInt(input.value) + 1;
+        }
+        function giamSoLuong() {
+            var input = document.getElementById('soLuong');
+            if (parseInt(input.value) > 1)
+                input.value = parseInt(input.value) - 1;
+        }
+    </script>
+}

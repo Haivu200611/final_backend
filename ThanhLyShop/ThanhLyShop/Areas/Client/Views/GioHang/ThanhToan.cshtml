@@ -1,0 +1,127 @@
+﻿@model List<ThanhLyShop.Models.GioHangItem>
+@{
+    ViewData["Title"] = "Thanh Toán";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h3 class="mb-4">
+    <i class="bi bi-credit-card me-2"></i>Thanh Toán
+</h3>
+
+<div class="row g-4">
+
+    <!-- Form thông tin giao hàng -->
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-truck me-2"></i>Thông Tin Giao Hàng
+                </h5>
+            </div>
+            <div class="card-body">
+                <form asp-area="Client" asp-controller="GioHang"
+                      asp-action="ThanhToan" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Họ và tên người nhận</label>
+                        <input type="text" class="form-control"
+                               value="@ViewBag.HoTen" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Số điện thoại</label>
+                        <input type="text" class="form-control"
+                               value="@ViewBag.SoDienThoai" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            Địa chỉ giao hàng
+                            <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" name="diaChiGiao"
+                               value="@ViewBag.DiaChiMacDinh"
+                               class="form-control" required
+                               placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Ghi chú (tùy chọn)</label>
+                        <textarea name="ghiChu" class="form-control" rows="3"
+                                  placeholder="VD: Giao giờ hành chính, gọi trước khi giao...">
+                        </textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Phương thức thanh toán</label>
+                        <div class="card border p-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio"
+                                       name="phuongThucTT" value="COD" checked />
+                                <label class="form-check-label">
+                                    💵 <strong>Thanh toán khi nhận hàng (COD)</strong>
+                                    <div class="text-muted small">
+                                        Thanh toán bằng tiền mặt khi nhận hàng
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-danger w-100 py-2">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Xác Nhận Đặt Hàng
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tóm tắt đơn hàng -->
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-bag me-2"></i>Đơn Hàng Của Bạn
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                @foreach (var item in Model)
+                {
+                    <div class="d-flex align-items-center p-3 border-bottom">
+                        <img src="@(string.IsNullOrEmpty(item.HinhAnh)
+                                                                                         ? "/images/no-image.png" : item.HinhAnh)"
+                             width="50" height="50" class="rounded me-3"
+                             style="object-fit:cover;" />
+                        <div class="flex-grow-1">
+                            <div class="fw-bold small">@item.TenSanPham</div>
+                            <div class="text-muted small">x@item.SoLuong</div>
+                        </div>
+                        <div class="text-danger fw-bold small">
+                            @string.Format("{0:N0}đ", item.ThanhTien)
+                        </div>
+                    </div>
+                }
+                <div class="p-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Tạm tính:</span>
+                        <span>@string.Format("{0:N0}đ", Model.Sum(x => x.ThanhTien))</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Phí vận chuyển:</span>
+                        <span class="text-success">Miễn phí</span>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between">
+                        <strong>Tổng cộng:</strong>
+                        <strong class="text-danger fs-5">
+                            @string.Format("{0:N0}đ", Model.Sum(x => x.ThanhTien))
+                        </strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

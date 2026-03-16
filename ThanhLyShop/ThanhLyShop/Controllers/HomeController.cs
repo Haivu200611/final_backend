@@ -1,25 +1,29 @@
 using Microsoft.AspNetCore.Mvc;
-using System.Diagnostics;
-using ThanhLyShop.Models;
+using Microsoft.EntityFrameworkCore;
+using ThanhLyShop.Data;
 
 namespace ThanhLyShop.Controllers
 {
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly AppDbContext _context;
+
+        public HomeController(AppDbContext context)
         {
-            return View();
+            _context = context;
         }
 
-        public IActionResult Privacy()
+        public async Task<IActionResult> Index()
         {
-            return View();
-        }
+            // Lấy 8 sản phẩm mới nhất cho trang chủ
+            var sanPhamMoi = await _context.SanPhams
+                .Include(s => s.DanhMuc)
+                .Where(s => s.SoLuong > 0)
+                .OrderByDescending(s => s.NgayDang)
+                .Take(8)
+                .ToListAsync();
 
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            return View(sanPhamMoi);
         }
     }
 }
