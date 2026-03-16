@@ -13,11 +13,25 @@
                 </div>
                 <div class="card-body">
 
-                    @* Hiện thông báo thành công từ TempData *@
+                    @* Thông báo đăng ký thành công *@
                     @if (TempData["ThanhCong"] != null)
                     {
                         <div class="alert alert-success">
+                            <i class="bi bi-check-circle me-2"></i>
                             @TempData["ThanhCong"]
+                        </div>
+                    }
+
+                    @* ← THÊM PHẦN NÀY: Thông báo đăng nhập thất bại *@
+                    @if (!ViewData.ModelState.IsValid &&
+                                             ViewData.ModelState.ContainsKey(""))
+                    {
+                        <div class="alert alert-danger d-flex align-items-center">
+                            <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                            <div>
+                                <strong>Đăng nhập thất bại!</strong><br />
+                                Vui lòng kiểm tra lại tài khoản và mật khẩu.
+                            </div>
                         </div>
                     }
 
@@ -25,34 +39,51 @@
                         @Html.AntiForgeryToken()
 
                         <div class="mb-3">
-                            <label asp-for="Email" class="form-label"></label>
-                            <input asp-for="Email" class="form-control" placeholder="example@gmail.com" />
-                            <span asp-validation-for="Email" class="text-danger"></span>
+                            <label asp-for="Email" class="form-label fw-bold"></label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-envelope"></i>
+                                </span>
+                                <input asp-for="Email" class="form-control"
+                                       placeholder="example@gmail.com" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="MatKhau" class="form-label"></label>
-                            <input asp-for="MatKhau" class="form-control" />
-                            <span asp-validation-for="MatKhau" class="text-danger"></span>
+                            <label asp-for="MatKhau" class="form-label fw-bold"></label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-lock"></i>
+                                </span>
+                                <input asp-for="MatKhau" class="form-control"
+                                       id="inputMatKhau" placeholder="Nhập mật khẩu" />
+                                <button type="button" class="btn btn-outline-secondary"
+                                        onclick="toggleMatKhau()">
+                                    <i class="bi bi-eye" id="iconMatKhau"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="MatKhau" class="text-danger small"></span>
                         </div>
-
-                        @* Hiện lỗi email/mật khẩu sai *@
-                        <span asp-validation-summary="All" class="text-danger"></span>
 
                         <div class="mb-3 form-check">
                             <input asp-for="GhiNho" class="form-check-input" />
-                            <label asp-for="GhiNho" class="form-check-label"></label>
+                            <label asp-for="GhiNho" class="form-check-label">
+                                Ghi nhớ đăng nhập
+                            </label>
                         </div>
 
-                        <button type="submit" class="btn btn-success w-100">
-                            Đăng Nhập
+                        <button type="submit" class="btn btn-success w-100 py-2">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> Đăng Nhập
                         </button>
                     </form>
 
                     <hr />
-                    <p class="text-center">
+                    <p class="text-center mb-0">
                         Chưa có tài khoản?
-                        <a asp-action="DangKy">Đăng ký ngay</a>
+                        <a asp-action="DangKy" class="text-success fw-bold">
+                            Đăng ký ngay
+                        </a>
                     </p>
 
                 </div>
@@ -63,4 +94,18 @@
 
 @section Scripts {
     @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script>
+        // Hiện/ẩn mật khẩu
+        function toggleMatKhau() {
+            var input = document.getElementById('inputMatKhau');
+            var icon = document.getElementById('iconMatKhau');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        }
+    </script>
 }

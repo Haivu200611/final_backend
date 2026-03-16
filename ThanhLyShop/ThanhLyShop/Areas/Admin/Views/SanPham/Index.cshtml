@@ -1,0 +1,113 @@
+﻿@model X.PagedList.IPagedList<ThanhLyShop.Models.SanPham>
+@using X.PagedList.Mvc.Core
+@{
+    ViewData["Title"] = "Quản Lý Sản Phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h5 class="mb-0"><i class="bi bi-box-seam me-2"></i>Danh Sách Sản Phẩm</h5>
+        <a asp-action="TaoMoi" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-circle me-1"></i> Thêm Mới
+        </a>
+    </div>
+    <div class="card-body">
+
+        <!-- Form tìm kiếm -->
+        <form method="get" class="mb-3">
+            <div class="input-group" style="max-width:400px">
+                <input type="text" name="tuKhoa" value="@ViewBag.TuKhoa"
+                       class="form-control" placeholder="Tìm kiếm sản phẩm..." />
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-search"></i>
+                </button>
+                @if (!string.IsNullOrEmpty(ViewBag.TuKhoa))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-x"></i> Xóa lọc
+                    </a>
+                }
+            </div>
+        </form>
+
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Hình Ảnh</th>
+                    <th>Tên Sản Phẩm</th>
+                    <th>Danh Mục</th>
+                    <th>Giá</th>
+                    <th>Số Lượng</th>
+                    <th>Tình Trạng</th>
+                    <th class="text-center">Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.HinhAnh))
+                            {
+                                <img src="@item.HinhAnh" width="60" height="60"
+                                     style="object-fit:cover; border-radius:8px;" />
+                            }
+                            else
+                            {
+                                <div class="bg-light d-flex align-items-center justify-content-center"
+                                     style="width:60px;height:60px;border-radius:8px;">
+                                    <i class="bi bi-image text-muted"></i>
+                                </div>
+                            }
+                        </td>
+                        <td><strong>@item.TenSanPham</strong></td>
+                        <td>
+                            <span class="badge bg-secondary">@item.DanhMuc?.TenDanhMuc</span>
+                        </td>
+                        <td class="text-danger fw-bold">
+                            @string.Format("{0:N0}đ", item.Gia)
+                        </td>
+                        <td>@item.SoLuong</td>
+                        <td>
+                            @if (item.SoLuong > 0)
+                            {
+                                <span class="badge bg-success">Còn hàng</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Hết hàng</span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="ChinhSua" asp-route-id="@item.Id"
+                                   class="btn btn-warning btn-sm">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form asp-action="Xoa" asp-route-id="@item.Id"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Xóa sản phẩm này?')">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- Phân trang -->
+        <div class="d-flex justify-content-center">
+            @Html.PagedListPager(Model, trang => Url.Action("Index",
+                new { trang, tuKhoa = ViewBag.TuKhoa }),
+                new PagedListRenderOptions
+                {
+                    LiElementClasses = new[] { "page-item" },
+                    PageClasses = new[] { "page-link" }
+                })
+        </div>
+
+    </div>
+</div>

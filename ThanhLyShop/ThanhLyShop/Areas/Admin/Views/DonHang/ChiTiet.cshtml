@@ -1,0 +1,137 @@
+﻿@model ThanhLyShop.Models.DonHang
+@{
+    ViewData["Title"] = "Chi Tiết Đơn Hàng #" + Model.Id;
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="row g-4">
+    <!-- Thông tin đơn hàng -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Thông Tin Đơn Hàng</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Mã đơn:</strong> #@Model.Id</p>
+                <p><strong>Khách hàng:</strong> @Model.NguoiDung?.HoTen</p>
+                <p><strong>Email:</strong> @Model.NguoiDung?.Email</p>
+                <p><strong>SĐT:</strong> @Model.NguoiDung?.SoDienThoai</p>
+                <p><strong>Địa chỉ giao:</strong> @Model.DiaChiGiao</p>
+                <p><strong>Ngày đặt:</strong> @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
+                <p><strong>Ghi chú:</strong> @(Model.GhiChu ?? "Không có")</p>
+                <hr />
+                <p class="mb-0">
+                    <strong>Trạng thái hiện tại:</strong><br />
+                    @switch (Model.TrangThai)
+                    {
+                        case "ChoDuyet":
+                            <span class="badge bg-warning fs-6">Chờ Duyệt</span>
+                            break;
+                        case "DangGiao":
+                            <span class="badge bg-primary fs-6">Đang Giao</span>
+                            break;
+                        case "HoanThanh":
+                            <span class="badge bg-success fs-6">Hoàn Thành</span>
+                            break;
+                        case "DaHuy":
+                            <span class="badge bg-danger fs-6">Đã Hủy</span>
+                            break;
+                    }
+                </p>
+            </div>
+        </div>
+
+        <!-- Cập nhật trạng thái -->
+        <div class="card border-0 shadow-sm mt-3">
+            <div class="card-header bg-white">
+                <h6 class="mb-0"><i class="bi bi-arrow-repeat me-2"></i>Cập Nhật Trạng Thái</h6>
+            </div>
+            <div class="card-body d-grid gap-2">
+                <form asp-action="CapNhatTrangThai" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="trangThai" value="DangGiao" />
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-truck me-1"></i> Xác Nhận Đang Giao
+                    </button>
+                </form>
+                <form asp-action="CapNhatTrangThai" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="trangThai" value="HoanThanh" />
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-check-circle me-1"></i> Hoàn Thành
+                    </button>
+                </form>
+                <form asp-action="CapNhatTrangThai" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="trangThai" value="DaHuy" />
+                    <button type="submit" class="btn btn-danger w-100"
+                            onclick="return confirm('Hủy đơn hàng này?')">
+                        <i class="bi bi-x-circle me-1"></i> Hủy Đơn
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách sản phẩm trong đơn -->
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h6 class="mb-0"><i class="bi bi-bag me-2"></i>Sản Phẩm Trong Đơn</h6>
+            </div>
+            <div class="card-body">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sản Phẩm</th>
+                            <th class="text-center">Số Lượng</th>
+                            <th class="text-end">Đơn Giá</th>
+                            <th class="text-end">Thành Tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ct in Model.DanhSachChiTiet)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        @if (!string.IsNullOrEmpty(ct.SanPham?.HinhAnh))
+                                        {
+                                            <img src="@ct.SanPham.HinhAnh" width="50"
+                                                 height="50" class="rounded me-2"
+                                                 style="object-fit:cover;" />
+                                        }
+                                        <strong>@ct.SanPham?.TenSanPham</strong>
+                                    </div>
+                                </td>
+                                <td class="text-center">@ct.SoLuong</td>
+                                <td class="text-end">
+                                    @string.Format("{0:N0}đ", ct.GiaTaiThoiDiemMua)
+                                </td>
+                                <td class="text-end fw-bold">
+                                    @string.Format("{0:N0}đ",
+                                        ct.SoLuong * ct.GiaTaiThoiDiemMua)
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-light">
+                            <td colspan="3" class="text-end fw-bold">Tổng Cộng:</td>
+                            <td class="text-end fw-bold text-danger fs-5">
+                                @string.Format("{0:N0}đ", Model.TongTien)
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <a asp-action="Index" class="btn btn-secondary mt-3">
+            <i class="bi bi-arrow-left me-1"></i> Quay Lại
+        </a>
+    </div>
+</div>

@@ -1,0 +1,85 @@
+﻿@model IEnumerable<ThanhLyShop.Models.NguoiDung>
+@{
+    ViewData["Title"] = "Quản Lý Người Dùng";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h5 class="mb-0"><i class="bi bi-people me-2"></i>Danh Sách Người Dùng</h5>
+        <span class="badge bg-primary">Tổng: @Model.Count() người</span>
+    </div>
+    <div class="card-body">
+
+        <!-- Tìm kiếm -->
+        <form method="get" class="mb-3">
+            <div class="input-group" style="max-width:400px">
+                <input type="text" name="tuKhoa" value="@ViewBag.TuKhoa"
+                       class="form-control" placeholder="Tìm theo tên hoặc email..." />
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-search"></i>
+                </button>
+                @if (!string.IsNullOrEmpty(ViewBag.TuKhoa as string))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-x"></i>
+                    </a>
+                }
+            </div>
+        </form>
+
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Họ Tên</th>
+                    <th>Email</th>
+                    <th>Số Điện Thoại</th>
+                    <th>Vai Trò</th>
+                    <th>Ngày Đăng Ký</th>
+                    <th class="text-center">Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+                        <td><strong>@item.HoTen</strong></td>
+                        <td>@item.Email</td>
+                        <td>@item.SoDienThoai</td>
+                        <td>
+                            @if (item.VaiTro == "Admin")
+                            {
+                                <span class="badge bg-danger">Admin</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Khách Hàng</span>
+                            }
+                        </td>
+                        <td>@item.NgayDangKy.ToString("dd/MM/yyyy")</td>
+                        <td class="text-center">
+                            <form asp-action="DoiVaiTro" asp-route-id="@item.Id"
+                                  method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-warning btn-sm"
+                                        title="Đổi vai trò">
+                                    <i class="bi bi-arrow-left-right"></i>
+                                </button>
+                            </form>
+                            <form asp-action="Xoa" asp-route-id="@item.Id"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Xóa người dùng này?')">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

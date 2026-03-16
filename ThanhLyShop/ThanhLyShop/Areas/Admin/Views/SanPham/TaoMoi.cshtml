@@ -1,0 +1,90 @@
+﻿@model ThanhLyShop.Models.SanPham
+@{
+    ViewData["Title"] = "Thêm Sản Phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="card border-0 shadow-sm" style="max-width:700px">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Thêm Sản Phẩm Mới</h5>
+    </div>
+    <div class="card-body">
+        <form asp-action="TaoMoi" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label asp-for="TenSanPham" class="form-label fw-bold"></label>
+                <input asp-for="TenSanPham" class="form-control"
+                       placeholder="VD: iPhone 13 Pro Max 256GB" />
+                <span asp-validation-for="TenSanPham" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MoTa" class="form-label fw-bold"></label>
+                <textarea asp-for="MoTa" class="form-control" rows="4"
+                          placeholder="Mô tả chi tiết sản phẩm..."></textarea>
+                <span asp-validation-for="MoTa" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Gia" class="form-label fw-bold"></label>
+                    <div class="input-group">
+                        <input asp-for="Gia" class="form-control" placeholder="500000" />
+                        <span class="input-group-text">VNĐ</span>
+                    </div>
+                    <span asp-validation-for="Gia" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="SoLuong" class="form-label fw-bold"></label>
+                    <input asp-for="SoLuong" class="form-control" placeholder="10" />
+                    <span asp-validation-for="SoLuong" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DanhMucId" class="form-label fw-bold"></label>
+                <select asp-for="DanhMucId" asp-items="ViewBag.DanhMucs"
+                        class="form-select">
+                    <option value="">-- Chọn danh mục --</option>
+                </select>
+                <span asp-validation-for="DanhMucId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Hình Ảnh Sản Phẩm</label>
+                <input type="file" name="fileAnh" class="form-control"
+                       accept="image/*" onchange="xemAnhTruoc(this)" />
+                <img id="anhXemTruoc" src="#" class="mt-2 rounded"
+                     style="max-height:200px; display:none;" />
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i> Lưu Sản Phẩm
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Quay Lại
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script>
+        // Xem trước ảnh trước khi upload
+        function xemAnhTruoc(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var anh = document.getElementById('anhXemTruoc');
+                    anh.src = e.target.result;
+                    anh.style.display = 'block';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

@@ -1,0 +1,56 @@
+﻿@model IEnumerable<ThanhLyShop.Models.DanhMuc>
+@{
+    ViewData["Title"] = "Quản Lý Danh Mục";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h5 class="mb-0"><i class="bi bi-grid me-2"></i>Danh Sách Danh Mục</h5>
+        <a asp-action="TaoMoi" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-circle me-1"></i> Thêm Mới
+        </a>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Tên Danh Mục</th>
+                    <th>Mô Tả</th>
+                    <th>Số Sản Phẩm</th>
+                    <th class="text-center">Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+                        <td><strong>@item.TenDanhMuc</strong></td>
+                        <td class="text-muted">@item.MoTa</td>
+                        <td>
+                            <span class="badge bg-primary rounded-pill">
+                                @item.DanhSachSanPham.Count
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="ChinhSua" asp-route-id="@item.Id"
+                                   class="btn btn-warning btn-sm">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form asp-action="Xoa" asp-route-id="@item.Id"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Bạn có chắc muốn xóa danh mục này?')">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
